@@ -1,0 +1,722 @@
+{
+  "name": "checkpoint4_Franco_Bocanegra",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "readStatus": "unread",
+          "sender": "bbtetsoluciones@gmail.com"
+        }
+      },
+      "id": "de8884c3-b199-436b-9855-edf37e1d6e7e",
+      "name": "Gmail Trigger - Solicitudes",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        400
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bkKUdoGrPyeXBcoq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8200c078-3f0c-4340-9c50-7f9a05447277",
+              "leftValue": "={{ String($json.subject ?? $json.Subject ?? '').toLowerCase() }}",
+              "rightValue": "auto-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "91fc3789-52f8-41ac-b449-163e63ac3d43",
+              "leftValue": "={{ String($json.subject ?? $json.Subject ?? '').toLowerCase() }}",
+              "rightValue": "out of office",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "b54e0314-331e-43fb-874d-fc91deb7ec53",
+              "leftValue": "={{ String($json.subject ?? $json.Subject ?? '').toLowerCase() }}",
+              "rightValue": "undeliverable",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "d07fea9c-8a63-481c-95e9-f726954a8b5d",
+              "leftValue": "={{ String($json.from?.email ?? $json.from?.address ?? $json.From ?? $json.from ?? '').toLowerCase() }}",
+              "rightValue": "no-reply@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "7ac7ee22-c4ed-4691-b7c8-80149ece4816",
+              "leftValue": "={{ String($json.from?.email ?? $json.from?.address ?? $json.From ?? $json.from ?? '').toLowerCase() }}",
+              "rightValue": "noreply@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "8551910a-16b8-452a-8bd2-e12fa5ca98ea",
+              "leftValue": "={{ String($json.from?.email ?? $json.from?.address ?? $json.From ?? $json.from ?? '').toLowerCase() }}",
+              "rightValue": "mailer-daemon@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "9258936c-057c-490e-a769-9b1b974ffbb4",
+      "name": "IF - Anti auto-reply",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2117daab-d750-4c8a-b93c-fca39d4018d4",
+      "name": "STOP - Correo automatico",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        400,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85c0d92b-73d5-44d5-a93a-616f55b00fd6",
+              "name": "email",
+              "value": "={{ (String($json.from?.email ?? $json.From ?? $json.from ?? '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i) || [''])[0].toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "08229536-9a56-43ec-b4a0-9b9ff49c0cfc",
+              "name": "subject",
+              "value": "={{ String($json.subject ?? $json.Subject ?? '(sin asunto)').slice(0,200) }}",
+              "type": "string"
+            },
+            {
+              "id": "9d3e9186-cd2f-4b34-9d70-a0b220febc79",
+              "name": "bodyText",
+              "value": "={{ String($json.textPlain ?? $json.text ?? $json.snippet ?? $json.body ?? '').slice(0,7000) }}",
+              "type": "string"
+            },
+            {
+              "id": "6b7557cd-129b-4291-bc7d-8a574d4d4893",
+              "name": "threadId",
+              "value": "={{ String($json.threadId ?? $json.id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "cf732293-5d61-4f6e-90c5-6aea39e23c3c",
+              "name": "messageId",
+              "value": "={{ String($json.id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "0f0352f9-d0c7-46c8-aec1-9c06ff998bef",
+              "name": "sessionId",
+              "value": "={{ 'email:' + String($json.threadId ?? $json.id ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "13e83c94-7ba6-45e2-9be6-dcf73b52c94a",
+              "name": "chatInput",
+              "value": "={{ 'Solicitud de soporte recibida por correo. Asunto: ' + String($json.subject ?? $json.Subject ?? '') + '\\nMensaje: ' + String($json.textPlain ?? $json.text ?? $json.snippet ?? $json.body ?? '').slice(0,7000) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "102af252-0e18-4078-b0bb-f77b2abb6680",
+      "name": "Set - Normalizar correo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "85a758a8-ce22-4f44-a310-27f2115861bf",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "bcb710ef-9cd9-4204-85c4-f41ce8c6fbff",
+              "leftValue": "={{ $json.bodyText }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e7ebe4c0-f783-4d2c-810d-7997f13ba302",
+              "leftValue": "={{ $json.threadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "16de6603-70b6-4e4a-8d85-f53e543e5951",
+      "name": "IF - Correo valido",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fd7ce480-fae9-416d-bf63-57dc3d16f27a",
+      "name": "STOP - Correo incompleto",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        848,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "XD4yz5JdFksCWG0q",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/XD4yz5JdFksCWG0q",
+          "cachedResultName": "IT_CORE_HELPDESK_MEMORIA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "74918ff4-7f99-4d5d-9f0b-f020e1d94493",
+      "name": "Ejecutar - CORE HELP DESK",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12b2a15b-3ce4-4390-8442-46b5bc0d3596",
+              "name": "email",
+              "value": "={{ $('Set - Normalizar correo').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "1eddfceb-40e3-4245-8ade-38a4fa205b46",
+              "name": "subject",
+              "value": "={{ $('Set - Normalizar correo').first().json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "f1eb8125-278c-400a-aa19-c1c505b64ffa",
+              "name": "bodyText",
+              "value": "={{ $('Set - Normalizar correo').first().json.bodyText }}",
+              "type": "string"
+            },
+            {
+              "id": "dca54b53-4bb5-4af7-878a-5ed15a3f7bf3",
+              "name": "sessionId",
+              "value": "={{ $('Set - Normalizar correo').first().json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "81c961d1-be42-4058-9b0a-d64b33f05e13",
+              "name": "threadId",
+              "value": "={{ $('Set - Normalizar correo').first().json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "c7ae7406-030b-44d3-9df2-0f3e46c58764",
+              "name": "messageId",
+              "value": "={{ $('Set - Normalizar correo').first().json.messageId }}",
+              "type": "string"
+            },
+            {
+              "id": "64a8b20f-3679-400d-ac6f-2204daf224a3",
+              "name": "replyText",
+              "value": "={{ String($json.output ?? '').slice(0,9000) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d96410b-0480-4e51-ac56-9d84934f0f5e",
+      "name": "Set - Limpiar payload CRM",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "value": "={{ $('Set - Limpiar payload CRM').first().json.email }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "properties": [
+            "email"
+          ]
+        }
+      },
+      "id": "aead0775-35be-47bb-a55c-0ccd1f8decca",
+      "name": "HubSpot - Look up contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        400
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "U0KiOzlQg1BEUY8n",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a8f55bbd-a530-4e00-a233-0fea1be4ef61",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "71b0e88c-1ab6-47ba-9db4-995c2fce6cd1",
+      "name": "IF - Contacto existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1584,
+        400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "17dd48c3-2efb-41cc-8f66-762fea9e63d4",
+      "name": "Contacto existente - sin duplicar",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $('Set - Limpiar payload CRM').first().json.email }}",
+        "additionalFields": {},
+        "options": {}
+      },
+      "id": "ce920083-4e12-4fcc-8565-57dd8b525ecc",
+      "name": "HubSpot - Crear contacto nuevo",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        528
+      ],
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "U0KiOzlQg1BEUY8n",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ 'Re: ' + $('Set - Limpiar payload CRM').first().json.subject }}",
+        "message": "={{ 'Hola,\\n\\nRecibimos tu consulta de soporte técnico. A continuación se presenta la respuesta sugerida para revisión humana:\\n\\n' + $('Set - Limpiar payload CRM').first().json.replyText + '\\n\\nSaludos,\\nMesa de Ayuda IT' }}",
+        "options": {
+          "threadId": "={{ $('Set - Limpiar payload CRM').first().json.threadId }}",
+          "sendTo": "={{ $('Set - Limpiar payload CRM').first().json.email }}"
+        }
+      },
+      "id": "b3805671-2b26-4e00-a531-0e9cd32df619",
+      "name": "Gmail - Create Draft (HITL)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        400
+      ],
+      "webhookId": "570db097-69be-4f30-8d33-11b3aefbe2fb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bkKUdoGrPyeXBcoq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Set - Limpiar payload CRM').first().json.messageId }}"
+      },
+      "id": "20333bde-535e-495f-be7a-1efa089c199a",
+      "name": "Gmail - Marcar como leido",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        400
+      ],
+      "webhookId": "c1eee0fc-fee7-4414-8b65-f479fe95f6fe",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bkKUdoGrPyeXBcoq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d6e86fb-e1d1-412b-b162-00a592bc2a3b",
+              "name": "textSlack",
+              "value": "={{ '*Mesa de Ayuda IT | Solicitud procesada*\\nAsunto: ' + $('Set - Limpiar payload CRM').first().json.subject.slice(0,140) + '\\nReferencia: ' + $('Set - Limpiar payload CRM').first().json.sessionId.slice(0,90) + '\\nSe creó un borrador en Gmail para revisión humana. (Sin adjuntos ni cuerpo original.)' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe52a30d-95fa-4ca6-a6cd-cf8dda895f06",
+      "name": "Set - Limpiar payload Slack",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2528,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CN7QGDJHG",
+          "mode": "list",
+          "cachedResultName": "mesa-ayuda-it"
+        },
+        "text": "={{ $json.textSlack }}",
+        "otherOptions": {}
+      },
+      "id": "db023e32-6743-4ce0-a1c3-90b7ac26ea60",
+      "name": "Slack - Notificar equipo",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2752,
+        400
+      ],
+      "webhookId": "5d85caa1-50c5-4828-a329-1911ee54b770",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "bjaXU1S6faMgG2Ve",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger - Solicitudes": {
+      "main": [
+        [
+          {
+            "node": "IF - Anti auto-reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Anti auto-reply": {
+      "main": [
+        [
+          {
+            "node": "STOP - Correo automatico",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set - Normalizar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Normalizar correo": {
+      "main": [
+        [
+          {
+            "node": "IF - Correo valido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Correo valido": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar - CORE HELP DESK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "STOP - Correo incompleto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar - CORE HELP DESK": {
+      "main": [
+        [
+          {
+            "node": "Set - Limpiar payload CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Limpiar payload CRM": {
+      "main": [
+        [
+          {
+            "node": "HubSpot - Look up contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Look up contacto": {
+      "main": [
+        [
+          {
+            "node": "IF - Contacto existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Contacto existe": {
+      "main": [
+        [
+          {
+            "node": "Contacto existente - sin duplicar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot - Crear contacto nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacto existente - sin duplicar": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Create Draft (HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Crear contacto nuevo": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Create Draft (HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Create Draft (HITL)": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Marcar como leido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Marcar como leido": {
+      "main": [
+        [
+          {
+            "node": "Set - Limpiar payload Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Limpiar payload Slack": {
+      "main": [
+        [
+          {
+            "node": "Slack - Notificar equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fe7fd770-a538-45a2-9132-3b565ede7c99",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b98d052bd71be1d696b66f83d1808ad01948745327c2c8b2e091cbb48931ae0"
+  },
+  "id": "lkZt8bK5ajTYRuxi",
+  "tags": []
+}

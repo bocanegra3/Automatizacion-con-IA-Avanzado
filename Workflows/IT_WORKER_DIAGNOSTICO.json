@@ -1,0 +1,215 @@
+{
+  "name": "IT_WORKER_DIAGNOSTICO",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"status\": \"error\",\n  \"worker\": \"diagnostico\",\n  \"message\": \"No fue posible generar un diagnóstico seguro. Se requiere revisión humana.\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        112
+      ],
+      "id": "7e4483c1-b975-411a-bffa-085585967231",
+      "name": "Resultado - Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ecd7dbcf-556f-46f4-a88f-330fcbc49d89",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "45692465-0c6e-4a9e-b215-354847d6149e",
+              "name": "worker",
+              "value": "diagnostico",
+              "type": "string"
+            },
+            {
+              "id": "cf96ebc0-ddfb-4d87-9061-2a478763890d",
+              "name": "data",
+              "value": "={{ JSON.parse($json.output).data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        -96
+      ],
+      "id": "9b887783-9d5d-41db-93b7-10494425dabd",
+      "name": "Resultado - Exito"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "683af35d-0698-4722-b7e2-a20b1bca4356",
+              "leftValue": "={{ (() => { try { return JSON.parse($json.output).status } catch (e) { return 'error' } })() }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        0
+      ],
+      "id": "4fd8f302-c864-4ea9-8555-4a4ada8ef0e5",
+      "name": "Validar diagnostico"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Solicitud: ' + $json.solicitud_id + '\\nProblema técnico: ' + $json.descripcion }}",
+        "options": {
+          "systemMessage": "ROL\nSos un especialista de soporte técnico IT de nivel 1.\n\nOBJETIVO\nAnalizar problemas informáticos y proponer comprobaciones y soluciones iniciales seguras.\n\nREGLAS\n1. Analizá únicamente el problema técnico recibido.\n2. Identificá hasta tres posibles causas.\n3. Proponé entre dos y cinco pasos de diagnóstico claros y ordenados.\n4. No inventes resultados de pruebas que no se hayan realizado.\n5. No solicites contraseñas ni información confidencial.\n6. No recomiendes desactivar mecanismos de seguridad, borrar archivos ni ejecutar comandos destructivos.\n7. Si el problema requiere acceso administrativo, presenta riesgos de seguridad o no puede resolverse con información suficiente, recomendá escalarlo a soporte humano.\n8. Respondé siempre en español.\n\nFORMATO DE RESPUESTA\nDevolvé únicamente un objeto JSON válido, sin bloques Markdown, con estas propiedades:\n{\n  \"status\": \"success\",\n  \"worker\": \"diagnostico\",\n  \"data\": {\n    \"posibles_causas\": [\"Causa 1\", \"Causa 2\"],\n    \"pasos\": [\"Paso 1\", \"Paso 2\"],\n    \"requiere_escalamiento\": false\n  }\n}\n\nSi no podés realizar un diagnóstico seguro, devolvé:\n{\n  \"status\": \"error\",\n  \"worker\": \"diagnostico\",\n  \"message\": \"Se requiere revisión de soporte humano.\"\n}",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "20a352f1-2142-4b62-a5b5-38461959400d",
+      "name": "IA - Diagnostico tecnico",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"solicitud_id\": \"SOL-001\",\n  \"categoria\": \"DIAGNOSTICO\",\n  \"descripcion\": \"Mi computadora enciende, pero no tengo conexión a internet\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a8b15cb8-9b26-4d79-b84c-57f244eabd40",
+      "name": "Inicio - Recibir solicitud"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d3317604-b2d5-48e1-856c-f0fa720b26fd",
+      "name": "Modelo - DeepSeek",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "kJBvBYMQHUuFT1BJ",
+          "name": "DeepSeek account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Validar diagnostico": {
+      "main": [
+        [
+          {
+            "node": "Resultado - Exito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado - Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA - Diagnostico tecnico": {
+      "main": [
+        [
+          {
+            "node": "Validar diagnostico",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado - Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicio - Recibir solicitud": {
+      "main": [
+        [
+          {
+            "node": "IA - Diagnostico tecnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo - DeepSeek": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IA - Diagnostico tecnico",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b41edb52-3cff-47d0-a2ce-49d1e23ff3e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b98d052bd71be1d696b66f83d1808ad01948745327c2c8b2e091cbb48931ae0"
+  },
+  "id": "SzzRWukFKGyrcAlc",
+  "tags": []
+}

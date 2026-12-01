@@ -1,0 +1,137 @@
+{
+  "name": "IT_WORKER_TICKETS",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"solicitud_id\": \"SOL-002\",\n  \"categoria\": \"TICKET\",\n  \"descripcion\": \"La impresora de la oficina no funciona\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        0
+      ],
+      "id": "49c14970-ec76-4469-812f-7dbe4c9b910a",
+      "name": "Inicio - Recibir solicitud"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a91f04d8-5290-4987-86e4-943b1ecb1b0e",
+              "leftValue": "={{ $json.categoria }}",
+              "rightValue": "TICKET",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d66365f7-f13a-4ec7-a36f-cbd7883f0bf3",
+              "leftValue": "={{ $json.descripcion }}",
+              "rightValue": "is not empty",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        272,
+        0
+      ],
+      "id": "c4800aee-c91a-4a5d-ae01-ae4a9dc9ff83",
+      "name": "Validar solicitud de ticket"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  status: \"success\",\n  worker: \"tickets\",\n  data: {\n    ticket_id: \"TCK-\" + $now.toFormat(\"yyyyMMddHHmmssSSS\"),\n    solicitud_id: $json.solicitud_id,\n    descripcion: $json.descripcion,\n    prioridad: \"MEDIA\",\n    estado: \"ABIERTO\",\n    fecha_creacion: $now.setZone(\"America/Argentina/Buenos_Aires\").toISO()\n  }\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        -96
+      ],
+      "id": "95062fb3-e5f7-4e67-abd2-18854da69c02",
+      "name": "Resultado - Ticket creado"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"status\": \"error\",\n  \"worker\": \"tickets\",\n  \"message\": \"No se pudo generar el ticket. La categoría es incorrecta o falta la descripción del problema.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        128
+      ],
+      "id": "6b1efd4b-a043-46c4-be78-4089c2980a66",
+      "name": "Resultado - Error de ticket"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio - Recibir solicitud": {
+      "main": [
+        [
+          {
+            "node": "Validar solicitud de ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar solicitud de ticket": {
+      "main": [
+        [
+          {
+            "node": "Resultado - Ticket creado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado - Error de ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "516f0b63-8359-4cb1-8d91-117e1bd5d996",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b98d052bd71be1d696b66f83d1808ad01948745327c2c8b2e091cbb48931ae0"
+  },
+  "id": "XVDM2B2OHqCy3C0p",
+  "tags": []
+}
